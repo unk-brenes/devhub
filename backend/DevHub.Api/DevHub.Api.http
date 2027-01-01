@@ -1,0 +1,6 @@
+@DevHub.Api_HostAddress = http://localhost:5171
+
+GET {{DevHub.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
