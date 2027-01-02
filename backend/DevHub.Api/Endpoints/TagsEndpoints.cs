@@ -16,6 +16,7 @@ public static class TagsEndpoints
             {
                 var tags = await db.Tags
                     .AsNoTracking()
+                    .Where(t => t.Entries.Any())
                     .OrderBy(t => t.Name)
                     .Select(t => new TagDto(t.Id, t.Name, t.Entries.Count))
                     .ToListAsync(ct);

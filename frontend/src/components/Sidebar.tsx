@@ -1,4 +1,4 @@
-import { Code2, FileText, Hash, Layers, Sparkles, Star } from 'lucide-react'
+import { Code2, FileText, Hash, Layers, Plus, Search, Sparkles, Star } from 'lucide-react'
 import type { EntryType, TagDto } from '../types/devhub'
 
 interface SidebarProps {
@@ -10,6 +10,8 @@ interface SidebarProps {
   onSelectTag: (tag: string | undefined) => void
   tags: TagDto[]
   tagsLoading: boolean
+  onCreateNew: () => void
+  onOpenPalette: () => void
 }
 
 const CATEGORIES: Array<{
@@ -32,20 +34,44 @@ export function Sidebar({
   onSelectTag,
   tags,
   tagsLoading,
+  onCreateNew,
+  onOpenPalette,
 }: SidebarProps) {
   return (
     <aside className="w-full lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-[#1f242d] bg-[#0e1015] flex flex-col lg:h-full">
-      <div className="px-4 py-3.5 border-b border-[#1f242d] flex items-center justify-between">
+      <div className="px-4 py-3 border-b border-[#1f242d] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="h-6 w-6 rounded-md bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-xs font-semibold">
             D
           </div>
           <span className="text-sm font-semibold tracking-tight text-slate-100">DevHub</span>
         </div>
-        <span className="text-[11px] font-medium text-slate-500">MVP</span>
+
+        <button
+          type="button"
+          onClick={onCreateNew}
+          className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 text-xs font-medium text-white transition-colors"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Nuevo
+        </button>
       </div>
 
       <div className="p-3 space-y-5 lg:flex-1 lg:overflow-y-auto">
+        <button
+          type="button"
+          onClick={onOpenPalette}
+          className="w-full flex items-center justify-between rounded-md border border-[#222733] bg-[#13161f] hover:border-[#2e3546] px-2.5 py-1.5 text-xs text-slate-400 hover:text-slate-200 transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            <Search className="h-3.5 w-3.5 text-slate-500" />
+            Búsqueda rápida...
+          </span>
+          <kbd className="rounded border border-[#272d3a] bg-[#0e1015] px-1.5 py-0.5 text-[10px] font-mono text-slate-500">
+            Ctrl+K
+          </kbd>
+        </button>
+
         <nav aria-label="Categorías" className="space-y-1">
           <p className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">
             Biblioteca

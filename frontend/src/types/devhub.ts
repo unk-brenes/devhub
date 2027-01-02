@@ -13,6 +13,16 @@ export interface EntryDto {
   tags: string[]
 }
 
+export interface EntryPayload {
+  type: EntryType
+  title: string
+  content: string
+  notes: string | null
+  language: string | null
+  isFavorite: boolean
+  tags: string[]
+}
+
 export interface TagDto {
   id: number
   name: string
