@@ -88,6 +88,8 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
   const highlightedHtml =
     highlighted?.code === code && highlighted?.lang === resolvedLang ? highlighted.html : null
 
+  const isProse = resolvedLang === 'markdown' || resolvedLang === 'plaintext'
+
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(code)
@@ -130,11 +132,15 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
 
       {highlightedHtml ? (
         <div
-          className="shiki-wrapper"
+          className={`shiki-wrapper ${isProse ? 'shiki-wrap' : ''}`}
           dangerouslySetInnerHTML={{ __html: highlightedHtml }}
         />
       ) : (
-        <pre className="m-0 p-4 px-5 overflow-x-auto text-[13px] leading-relaxed font-mono text-slate-200">
+        <pre
+          className={`m-0 p-4 px-5 text-[13px] leading-relaxed font-mono text-slate-200 ${
+            isProse ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto'
+          }`}
+        >
           <code>{code}</code>
         </pre>
       )}

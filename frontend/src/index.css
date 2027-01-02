@@ -24,6 +24,13 @@
   font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+.shiki-wrapper.shiki-wrap pre.shiki {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  overflow-x: visible;
+}
+
 .shiki-wrapper pre.shiki code {
   font-family: inherit;
 }

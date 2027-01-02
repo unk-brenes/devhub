@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ApiError, getEntries, getTags } from './api/devhubApi'
+import {
+  ApiError,
+  createEntry,
+  deleteEntry,
+  getEntries,
+  getTags,
+  updateEntry,
+} from './api/devhubApi'
+import { CommandPalette } from './components/CommandPalette'
 import { EntryDetail } from './components/EntryDetail'
+import { EntryFormModal } from './components/EntryFormModal'
 import { EntryList } from './components/EntryList'
 import { Sidebar } from './components/Sidebar'
-import type { EntryDto, EntryType, TagDto } from './types/devhub'
+import type { EntryDto, EntryPayload, EntryType, TagDto } from './types/devhub'
 
 function App() {
   const [selectedType, setSelectedType] = useState<EntryType | undefined>(undefined)
@@ -32,6 +41,10 @@ function App() {
   })
 
   const [selectedEntryId, setSelectedEntryId] = useState<number | null>(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [editingEntry, setEditingEntry] = useState<EntryDto | null>(null)
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -39,6 +52,17 @@ function App() {
     }, 250)
     return () => window.clearTimeout(timer)
   }, [searchInput])
+
+  useEffect(() => {
+    function handleGlobalKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setIsPaletteOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleGlobalKeyDown)
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -124,6 +148,74 @@ function App() {
     setReloadToken((n) => n + 1)
   }, [])
 
+  const handleOpenCreate = useCallback(() => {
+    setActionError(null)
+    setEditingEntry(null)
+    setIsFormOpen(true)
+  }, [])
+
+  const handleOpenEdit = useCallback((entry: EntryDto) => {
+    setActionError(null)
+    setEditingEntry(entry)
+    setIsFormOpen(true)
+  }, [])
+
+  const handleSaveEntry = useCallback(
+    async (payload: EntryPayload, entryId?: number) => {
+      const saved = entryId ? await updateEntry(entryId, payload) : await createEntry(payload)
+      setIsFormOpen(false)
+      setEditingEntry(null)
+      setActionError(null)
+      setSelectedEntryId(saved.id)
+      setReloadToken((n) => n + 1)
+    },
+    [],
+  )
+
+  const handleDeleteEntry = useCallback(async (entry: EntryDto) => {
+    setActionError(null)
+    try {
+      await deleteEntry(entry.id)
+      setSelectedEntryId((current) => (current === entry.id ? null : current))
+      setReloadToken((n) => n + 1)
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? err.message : 'No se pudo eliminar la entrada.'
+      setActionError(message)
+      throw err
+    }
+  }, [])
+
+  const handleToggleFavorite = useCallback(async (entry: EntryDto) => {
+    setActionError(null)
+    try {
+      const updated = await updateEntry(entry.id, {
+        type: entry.type,
+        title: entry.title,
+        content: entry.content,
+        notes: entry.notes,
+        language: entry.language,
+        isFavorite: !entry.isFavorite,
+        tags: entry.tags,
+      })
+      setSelectedEntryId(updated.id)
+      setReloadToken((n) => n + 1)
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? err.message : 'No se pudo actualizar el estado de favorito.'
+      setActionError(message)
+    }
+  }, [])
+
+  const handleSelectFromPalette = useCallback((entry: EntryDto) => {
+    setSelectedType(undefined)
+    setOnlyFavorites(false)
+    setSelectedTag(undefined)
+    setSearchInput('')
+    setDebouncedQuery('')
+    setSelectedEntryId(entry.id)
+  }, [])
+
   const selectedEntry = entries.find((item) => item.id === selectedEntryId) ?? null
 
   return (
@@ -137,6 +229,8 @@ function App() {
         onSelectTag={setSelectedTag}
         tags={tags}
         tagsLoading={tagsLoading}
+        onCreateNew={handleOpenCreate}
+        onOpenPalette={() => setIsPaletteOpen(true)}
       />
 
       <EntryList
@@ -152,7 +246,33 @@ function App() {
         onClearFilters={handleClearFilters}
       />
 
-      <EntryDetail entry={selectedEntry} loading={entriesLoading} />
+      <EntryDetail
+        entry={selectedEntry}
+        loading={entriesLoading}
+        onEdit={handleOpenEdit}
+        onDelete={handleDeleteEntry}
+        onToggleFavorite={handleToggleFavorite}
+        actionError={actionError}
+      />
+
+      {isFormOpen && (
+        <EntryFormModal
+          entry={editingEntry}
+          availableTags={tags}
+          onClose={() => {
+            setIsFormOpen(false)
+            setEditingEntry(null)
+          }}
+          onSave={handleSaveEntry}
+        />
+      )}
+
+      {isPaletteOpen && (
+        <CommandPalette
+          onClose={() => setIsPaletteOpen(false)}
+          onSelectEntry={handleSelectFromPalette}
+        />
+      )}
     </div>
   )
 }
